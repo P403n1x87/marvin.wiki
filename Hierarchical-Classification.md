@@ -15,7 +15,22 @@ Before moving on to the next section, we mention that, besides the local approac
 
 ## Local Classifiers per Level
 
-The hierarchical classification problem
+The hierarchical classification problem for rooted trees in which leaf nodes have equal depth can also be approached on a level (or layer) basis. When there are mode classes than levels, this approach yields, in general, a simpler model when compared to the other local approaches. This is perhaps one of the main reasons why this solution is not widely applied, apart from baselining and testing. Nonetheless, this approach can still provide improvements over flat classification and prove effective when training on low spec machines.
+
+## Formal Definition of the Problem
+
+We now formalise our notion of *hierarchy* and *layers*. Recall that we are restricting our attention to rooted trees where all the leaf nodes have the same depth. All the nodes with the same depth form a *layer*. A possible way of describing a hierarchy with <img src="https://render.githubusercontent.com/render/math?math=n"/>
+ layers is with a set of <img src="https://render.githubusercontent.com/render/math?math=n-1"/> maps. If <img src="https://render.githubusercontent.com/render/math?math=\chi_i"/> denotes the set of nodes in the <img src="https://render.githubusercontent.com/render/math?math=i"/>th layer, then the maps
+
+<img src="https://render.githubusercontent.com/render/math?math=\mu_i:\chi_{i %2B 1}\to\chi_i"/>
+
+relate the nodes from a layer to the one above. We then require these maps to satisfy
+
+<img src="https://render.githubusercontent.com/render/math?math=\dom\mu_i = \ran\mu_{i %2B 1}"/>
+
+We also define <img src="https://render.githubusercontent.com/render/math?math=\mu_n"/> to be the identity map over <img src="https://render.githubusercontent.com/render/math?math=\chi_n"/>, which is the set of all the leaves of the hierarchy tree. In practical terms, it is convenient to compute the maps <img src="https://render.githubusercontent.com/render/math?math=\mu^*_i:\chi_n\to\chi_i"/> by composition, viz.
+
+<img src="https://render.githubusercontent.com/render/math?math=\mu^*_i = \mu_i\circ\cdots\circ\mu_{n-1}"/>
 
 # References
 
