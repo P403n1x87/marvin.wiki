@@ -4,4 +4,4 @@ Marvin contains utilities for Machine Learning, such as new [scikit-learn](https
 
 ## Classification
 
-- [Hierarchical Classification](Hierarchical_Classification)
+- [[Hierarchical Classification]]
