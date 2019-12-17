@@ -1,5 +1,3 @@
-# Hierarchical Classification
-
 In this page we describe a special instance of hierarchical classification and how to implement it with the utilities provided by Marvin. We take the viewpoint of [1] and regard hierarchical classification as a purely supervised learning problem. Therefore, we make the assumption that the hierarchy of classes is known *a-priori*, although the algorithms described work equally well for hierarchies built on the fly. That's because the scikit-learn estimator that we introduce here expects a pre-defined class hierarchy as a parameter. How this hierarchy is determined is then not in the scope of what is presented on this page.
 
 Even though many methods in the literature deal with the case when the hierarchical structure is a DAG, here we restrict to the rooted tree case only.
@@ -42,7 +40,11 @@ where <img src="https://render.githubusercontent.com/render/math?math=f"/> is an
 
 ## Model Evaluation
 
-TODO
+Metrics for hierarchical models that generalise the notions of (micro) precision, recall and F-score are surveyed in [1]. Within the setting described in this page, we can give a notion of accuracy which is along these lines and that naturally generalises the ordinary notion of precision. Note that this coincides with all the other micro metrics already mentioned, as with the ordinary, non-hierarchical, case.
+
+Such a metric is defined as follows: for each prediction, we replace the predicted class with their path up to the root (not included). We do the same with the ground truth and we then compare how many classes along the path for each prediction match and average it all out.
+
+By definition, this hierarchical generalisation of the accuracy yields a value that is at least as large as the ordinary accuracy.
 
 ## Example
 
@@ -88,6 +90,10 @@ if __name__ == "__main__":
 
     model = LayeredHierarchicalClassifier(layers, hierarchy)
     model.fit(X_train, y_train)
+
+    # Estimate the ordinary and hierarchical accuracies
+    print(f"Ordinary accuracy     : {model.score(X_test, y_test)}")
+    print(f"Hierarchical accuracy : {model.h_score(X_test, y_test)}")
 ~~~
 
 # References
