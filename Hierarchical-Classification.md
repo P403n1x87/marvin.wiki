@@ -1,10 +1,10 @@
-In this page we describe a special instance of hierarchical classification and
-how to implement it with the utilities provided by Marvin. We take the viewpoint
-of [1] and regard hierarchical classification as a purely supervised learning
-problem. Therefore, we make the assumption that the hierarchy of classes is
-known *a-priori*, although the algorithms described work equally well for
-hierarchies built on the fly. That's because the scikit-learn estimator that we
-introduce here expects a pre-defined class hierarchy as a parameter. How this
+In this page we describe some special instances of hierarchical classification
+models and how to train them with the utilities provided by Marvin. We take the
+viewpoint of [1] and regard hierarchical classification as a purely supervised
+learning problem. Therefore, we make the assumption that the hierarchy of
+classes is known *a-priori*, although the algorithms described work equally well
+for hierarchies built on the fly. That's because the scikit-learn estimator that
+we introduce here expects a pre-defined class hierarchy as a parameter. How this
 hierarchy is determined is then not in the scope of what is presented on this
 page.
 
@@ -27,8 +27,11 @@ hierarchical classifiers for scikit-learn are implemented in
 
 Another local method that appears to be less used is the so-called "local
 classifier per level". A local classifier is assigned to each level of the class
-hierarchy and the results are then combined. A special instance of this approach
-is the subject of this page.
+hierarchy and the results are then combined.
+
+Currently, Marvin provides two types of hierarchical classification models from
+the ones mentioned above: the "local classifier per parent node" and the "local
+classifier per level".
 
 Before moving on to the next section, we mention that, besides the local
 approaches, there is a *global* one whereby a single model is trained that takes
@@ -36,6 +39,39 @@ into account the hierarchical structure of classes. An example of such an
 approach can be found in [2], where the hierarchical problem is turned into a
 multi-label problem, with some post-processing that ensures consistency of the
 prediction with the hierarchical structure of the original problem.
+
+## Local Classifier per Parent Node
+
+The model implemented by Marvin relies on the following assumptions. The
+hierarchy of classes is expected to be a rooted tree. Therefore, no cycles
+should exist in the graph declaration that represents the hierarchy.
+Furthermore, it is assumed that one is interested in classifying down to the
+leaves of the hierarchy. rather than stopping at an internal node from the tree.
+
+By construction, we can regard the probability distribution of each local
+classifier in the hierarchical model as providing the probabilities of classes
+*given* their common parent node. Therefore, the probability distribution we are
+after is given by the recursive relation
+
+<img src="https://render.githubusercontent.com/render/math?math=p(c) =
+p(c|\pi_c)p(\pi_c)"/>
+
+where <img src="https://render.githubusercontent.com/render/math?math=\pi_c"/>
+denotes the parent of the class *c*. This expression is indeed recursive, since
+we can give a similar expression for <img
+src="https://render.githubusercontent.com/render/math?math=p(\pi_c)"/>, up to
+the point where <img
+src="https://render.githubusercontent.com/render/math?math=\pi_c"/> is the root
+of the tree, and the corresponding probability is *1*. Knowing the path from the
+node *c* up to the root, we see that the probability is just the product of the
+conditional probabilities on each node along it. Obviously, <img
+src="https://render.githubusercontent.com/render/math?math=p(c|d) = 0"/> if *d*
+is not the parent of *c*.
+
+A simple way to describe a rooted tree is to list its nodes in a dictionary and
+assign the list of their children to them. The root node can be inferred by
+removing the set all the nodes that are children of other nodes from the set of
+all parent (i.e. internal) nodes.
 
 ## Local Classifiers per Level
 
@@ -47,7 +83,7 @@ reasons why this solution is not widely applied, apart from baselining and
 testing. Nonetheless, this approach can still provide improvements over flat
 classification and prove effective when training on low spec machines.
 
-## Formal Definition of the Problem
+### Formal Definition of the Problem
 
 We now formalise our notion of *hierarchy* and *layers*. Recall that we are
 restricting our attention to rooted trees where all the leaf nodes have the same
